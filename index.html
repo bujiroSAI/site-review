@@ -78,6 +78,14 @@
   }
   .row::before{content:""; position:absolute; left:0; top:0; bottom:-1px; width:3px; background:transparent}
   .row[data-done="1"]::before{background:var(--accent)}
+  .row[data-rec="1"]::before{background:var(--accent)}
+  .row[data-rec="1"]{background:var(--accent-soft)}
+  .rec{
+    display:inline-flex; align-items:center; gap:5px; margin-top:7px; padding:4px 8px;
+    border-radius:5px; background:var(--accent); color:var(--bg);
+    font-size:11.5px; font-weight:600; line-height:1; width:max-content;
+  }
+  .rec b{font-weight:700}
   .id{
     grid-row:1/span 3; font-family:var(--mono); font-size:17px; font-variant-numeric:tabular-nums;
     color:var(--muted); padding-top:2px; letter-spacing:-.02em;
@@ -159,7 +167,9 @@
 <div class="wrap">
   <header>
     <h1>参考サイト評価 <span class="n">124件 / design_lab</span></h1>
-    <p class="lede">タップでサイトを開く → <code>教師</code><code>参考</code><code>不採用</code> を選び、一言を書く。最後に<strong>書き出す</strong>→ 自分宛メール・件名 <code>siteeval</code> で送る。入力はこの端末に保存されるので、閉じても消えない。</p>
+    <p class="lede">タップでサイトを開く → <code>教師</code><code>参考</code><code>不採用</code> を選び、一言を書く。最後に<strong>書き出す</strong>→ 自分宛メール・件名 <code>siteeval</code> で送る。<br>
+    一言は<strong>どこが・何との関係で</strong>を入れ、良い点と悪い点を両方書く。「アニメーションが全体のリズムと合っていない」のように<strong>部分と全体の関係</strong>を名指すと軸になる。<br>
+    台帳に記帳済みの行は<strong>色の付いた帯</strong>で出る。これは端末によらず同じなので、PCでもiPhoneでも「どこまで済んだか」が揃う。未送信の入力はこの端末にだけ残る。</p>
     <div class="bar">
       <div class="track"><div class="fill" id="fill"></div></div>
       <span class="count" id="count">0 / 124</span>
@@ -338,14 +348,24 @@
       [124,"Taylor Swift","https://www.taylorswift.com/","WordPress＋GSAP",1]]]
   ];
   var MARKS=["◎","○","△"], VERDICTS=["教師","参考","不採用"], KEY="soeno.siteReview.v1";
-  var TOTAL=124, state={}, current=0;
+  var TOTAL=124, state={}, current=0, REC={};
   var MAILTO=["soeno","studiosaitama.com"].join("@");
+
+  // 台帳（_評価ログ）に記帳済みのIDを読む。端末によらず「どこまで進んだか」を揃えるため。
+  function loadRecorded(){
+    if(!window.fetch) return;
+    fetch("recorded.json",{cache:"no-store"}).then(function(r){ return r.ok?r.json():null; })
+      .then(function(j){ if(j&&j.records){ REC=j.records; render(); } })
+      .catch(function(){});
+  }
 
   try{ var raw=localStorage.getItem(KEY); if(raw) state=JSON.parse(raw)||{}; }catch(e){}
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
   function rec(id){ return state[id]||(state[id]={v:"",n:""}); }
   function filled(id){ var r=state[id]; return !!(r&&(r.v||(r.n||"").trim())); }
-  function catDone(i){ var n=0; CATS[i][1].forEach(function(s){ if(filled(s[0])) n++; }); return n; }
+  function recCount(){ var n=0; for(var k in REC) n++; return n; }
+  function settled(id){ return filled(id)||!!REC[id]; }
+  function catDone(i){ var n=0; CATS[i][1].forEach(function(s){ if(settled(s[0])) n++; }); return n; }
 
   var $list=document.getElementById("list"), $chips=document.getElementById("chips");
   document.getElementById("addr").textContent=MAILTO;
@@ -367,11 +387,14 @@
   }
 
   function paintTotals(){
-    var n=0; for(var k in state){ if(filled(k)) n++; }
-    document.getElementById("count").textContent=n+" / "+TOTAL;
-    document.getElementById("fill").style.width=(n/TOTAL*100)+"%";
-    document.getElementById("stat").textContent=n?("評価 "+n+"件"):"未評価";
-    document.getElementById("export").disabled=!n;
+    var local=0; for(var k in state){ if(filled(k)&&!REC[k]) local++; }
+    var rec=recCount(), all=0;
+    CATS.forEach(function(c){ c[1].forEach(function(s){ if(settled(s[0])) all++; }); });
+    document.getElementById("count").textContent=all+" / "+TOTAL;
+    document.getElementById("fill").style.width=(all/TOTAL*100)+"%";
+    document.getElementById("stat").textContent =
+      (rec?("記帳済 "+rec):"記帳済 0") + (local?("　未送信 "+local):"");
+    document.getElementById("export").disabled=!local;
     paintChips();
   }
 
@@ -386,6 +409,7 @@
       var id=s[0], r=rec(id);
       var row=document.createElement("div");
       row.className="row"; row.dataset.done=filled(id)?"1":"0";
+      if(REC[id]) row.dataset.rec="1";
 
       var idEl=document.createElement("span");
       idEl.className="id"; idEl.textContent=id<10?("0"+id):String(id);
@@ -420,7 +444,7 @@
 
       var note=document.createElement("input");
       note.className="note"; note.type="text"; note.value=r.n||"";
-      note.placeholder="一言（原文のまま記帳される）";
+      note.placeholder="どこが・何との関係で・良い点と悪い点の両方";
       note.setAttribute("aria-label",id+" "+s[1]+" の一言");
       note.addEventListener("input",function(){
         r.n=note.value; save();
@@ -428,7 +452,15 @@
       });
 
       row.appendChild(idEl); row.appendChild(a); row.appendChild(meta);
-      row.appendChild(ctrls); ctrls.appendChild(note);
+      if(REC[id]){
+        var badge=document.createElement("div");
+        badge.className="rec";
+        badge.innerHTML='記帳済 <b></b>';
+        badge.querySelector("b").textContent=REC[id];
+        row.appendChild(badge);
+      } else {
+        row.appendChild(ctrls); ctrls.appendChild(note);
+      }
       sec.appendChild(row);
     });
     $list.appendChild(sec);
@@ -442,6 +474,7 @@
     CATS.forEach(function(c){
       c[1].forEach(function(s){
         var r=state[s[0]];
+        if(REC[s[0]]) return;                      // 台帳に記帳済みは二重送信しない
         if(!r||!(r.v||(r.n||"").trim())) return;
         out.push(s[0]+" "+(r.v||"—")+" "+(r.n||"").trim());
       });
@@ -476,6 +509,7 @@
   });
 
   render();
+  loadRecorded();
 })();
 </script>
 </body>
