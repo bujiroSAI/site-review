@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>サイト評価</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="サイト評価">
+<meta name="application-name" content="サイト評価">
+<meta name="theme-color" content="#F4F6F4" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#101413" media="(prefers-color-scheme:dark)">
+<style>
+  :root{
+    --bg:#F4F6F4; --surface:#FFFFFF; --ink:#141817; --muted:#667370;
+    --rule:#DCE2DF; --accent:#1C5F58; --accent-soft:#DCEAE7; --shadow:rgba(20,24,23,.07);
+    --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#101413; --surface:#171C1B; --ink:#E6EBE9; --muted:#8B9793;
+      --rule:#262E2C; --accent:#5FC4B7; --accent-soft:#1B2E2C; --shadow:rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#101413; --surface:#171C1B; --ink:#E6EBE9; --muted:#8B9793;
+    --rule:#262E2C; --accent:#5FC4B7; --accent-soft:#1B2E2C; --shadow:rgba(0,0,0,.4);
+  }
+
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); font-size:16px; line-height:1.5;
+    -webkit-text-size-adjust:100%; padding-bottom:92px;
+  }
+  .wrap{max-width:720px; margin:0 auto}
+
+  header{padding:calc(16px + env(safe-area-inset-top)) 16px 12px; border-bottom:1px solid var(--rule)}
+  h1{
+    margin:0; font-size:19px; font-weight:700; letter-spacing:.01em;
+    display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+  }
+  h1 .n{font-family:var(--mono); font-size:13px; color:var(--muted); font-weight:400; letter-spacing:0}
+  .lede{margin:8px 0 0; font-size:13px; color:var(--muted); line-height:1.6}
+  .lede code{font-family:var(--mono); font-size:12px; background:var(--accent-soft); color:var(--accent); padding:1px 5px; border-radius:3px}
+
+  .bar{margin-top:14px; display:flex; align-items:center; gap:10px}
+  .track{flex:1; height:4px; background:var(--rule); border-radius:2px; overflow:hidden}
+  .fill{height:100%; width:0%; background:var(--accent); transition:width .25s ease}
+  .count{font-family:var(--mono); font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+
+  nav{
+    position:sticky; top:0; z-index:20; background:var(--bg);
+    border-bottom:1px solid var(--rule); overflow-x:auto; -webkit-overflow-scrolling:touch;
+  }
+  .chips{display:flex; gap:6px; padding:10px 16px; width:max-content}
+  .chip{
+    font-family:inherit; font-size:13px; line-height:1; white-space:nowrap;
+    padding:9px 12px; border-radius:999px; border:1px solid var(--rule);
+    background:var(--surface); color:var(--muted); cursor:pointer;
+  }
+  .chip .c{font-family:var(--mono); font-size:11px; opacity:.7; margin-left:5px; font-variant-numeric:tabular-nums}
+  .chip[aria-selected="true"]{background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600}
+  .chip[aria-selected="true"] .c{opacity:.85}
+
+  section{padding:0 0 8px}
+  .sechead{
+    padding:18px 16px 8px; font-size:12px; letter-spacing:.09em; color:var(--muted);
+    text-transform:uppercase; font-weight:600;
+  }
+  .row{
+    display:grid; grid-template-columns:44px 1fr; gap:0 10px;
+    padding:12px 16px; border-bottom:1px solid var(--rule); background:var(--surface);
+    position:relative;
+  }
+  .row::before{content:""; position:absolute; left:0; top:0; bottom:-1px; width:3px; background:transparent}
+  .row[data-done="1"]::before{background:var(--accent)}
+  .id{
+    grid-row:1/span 3; font-family:var(--mono); font-size:17px; font-variant-numeric:tabular-nums;
+    color:var(--muted); padding-top:2px; letter-spacing:-.02em;
+  }
+  .row[data-done="1"] .id{color:var(--accent); font-weight:600}
+
+  a.site{
+    display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+    color:inherit; text-decoration:none; font-weight:600; font-size:15.5px; line-height:1.35;
+  }
+  a.site:hover .nm,a.site:focus-visible .nm{text-decoration:underline; text-underline-offset:3px}
+  .mark{
+    flex:none; width:20px; height:20px; border-radius:50%; border:1.5px solid var(--rule);
+    display:grid; place-items:center; font-size:10px; color:var(--muted); font-family:var(--mono);
+  }
+  .mark.m0{background:var(--accent); border-color:var(--accent); color:var(--bg)}
+  .mark.m1{border-color:var(--accent); color:var(--accent)}
+  .meta{
+    font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-top:3px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .ctrls{display:flex; gap:6px; margin-top:9px; align-items:center}
+  .v{
+    flex:none; font-family:inherit; font-size:12.5px; line-height:1; padding:8px 10px;
+    border:1px solid var(--rule); background:transparent; color:var(--muted);
+    border-radius:6px; cursor:pointer;
+  }
+  .v[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600}
+  .note{
+    flex:1; min-width:0; font-family:inherit; font-size:13.5px; color:var(--ink);
+    background:transparent; border:0; border-bottom:1px solid var(--rule); border-radius:0;
+    padding:7px 2px; -webkit-appearance:none;
+  }
+  .note::placeholder{color:var(--muted); opacity:.6}
+  .note:focus{outline:0; border-bottom-color:var(--accent)}
+
+  footer{padding:22px 16px 8px; font-size:11.5px; color:var(--muted); line-height:1.7}
+
+  .dock{
+    position:fixed; left:0; right:0; bottom:0; z-index:30;
+    background:var(--surface); border-top:1px solid var(--rule);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    box-shadow:0 -2px 12px var(--shadow);
+  }
+  .dock .wrap{display:flex; gap:10px; align-items:center}
+  .stat{flex:1; font-family:var(--mono); font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .btn{
+    font-family:inherit; font-size:14px; font-weight:600; padding:11px 16px; border-radius:8px;
+    border:1px solid var(--accent); background:var(--accent); color:var(--bg); cursor:pointer;
+    display:inline-block; text-decoration:none; text-align:center;
+  }
+  .btn.ghost{background:transparent; color:var(--accent)}
+  .btn:disabled{opacity:.4; cursor:default}
+  a.btn[aria-disabled="true"]{pointer-events:none}
+
+  dialog{
+    border:0; border-radius:12px; padding:0; background:var(--surface); color:var(--ink);
+    width:min(680px,92vw); max-height:82vh; box-shadow:0 8px 40px var(--shadow);
+  }
+  dialog::backdrop{background:rgba(0,0,0,.5)}
+  .dlg{padding:18px 18px calc(18px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:12px}
+  .dlg h2{margin:0; font-size:15px; font-weight:700}
+  .dlg p{margin:0; font-size:12.5px; color:var(--muted); line-height:1.6}
+  textarea{
+    width:100%; min-height:220px; font-family:var(--mono); font-size:13px; line-height:1.65;
+    color:var(--ink); background:var(--bg); border:1px solid var(--rule); border-radius:8px;
+    padding:12px; resize:vertical; -webkit-appearance:none;
+  }
+  textarea:focus{outline:2px solid var(--accent); outline-offset:1px}
+  .dlgrow{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+
+  :where(a,button,input,textarea):focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+  @media (min-width:600px){ .row{grid-template-columns:52px 1fr} .id{font-size:19px} }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>参考サイト評価 <span class="n">124件 / design_lab</span></h1>
+    <p class="lede">タップでサイトを開く → <code>教師</code><code>参考</code><code>不採用</code> を選び、一言を書く。最後に<strong>書き出す</strong>→ 自分宛メール・件名 <code>siteeval</code> で送る。入力はこの端末に保存されるので、閉じても消えない。</p>
+    <div class="bar">
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <span class="count" id="count">0 / 124</span>
+    </div>
+  </header>
+</div>
+
+<nav><div class="chips" id="chips" role="tablist" aria-label="カテゴリ"></div></nav>
+
+<main class="wrap" id="list"></main>
+
+<div class="wrap"><footer>
+  社内の作業用ページ。入力内容はこの端末の中だけに保存され、どこにも送信されない（送信するのは「書き出す」でメールを出したときだけ）。<br>
+  正本は <code>design_lab/2_cards/_評価ログ_2026-08.md</code>。手順は skill <code>サイト評価</code>。
+</footer></div>
+
+<div class="dock">
+  <div class="wrap">
+    <span class="stat" id="stat">未評価</span>
+    <button class="btn ghost" id="reset" type="button">消す</button>
+    <button class="btn" id="export" type="button" disabled>書き出す</button>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" class="dlg">
+    <h2>書き出し</h2>
+    <p>送り先は<strong>自分宛メール・件名 <code>siteeval</code></strong>（<span id="addr"></span>）。次のセッションで「サイト評価」と言えば、そのメールを引いて台帳に記帳する。何通に分けて送ってもいい。</p>
+    <textarea id="out" readonly></textarea>
+    <div class="dlgrow">
+      <a class="btn" id="mail" href="#">メールで送る</a>
+      <button class="btn ghost" id="copy" type="button">コピー</button>
+      <button class="btn ghost" value="close">閉じる</button>
+      <span class="stat" id="copied"></span>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+  "use strict";
+  var CATS=[
+    ["① コーポレート・会社案内（国内）",[
+      [1,"日本タイポグラフィ協会","https://typography.or.jp/","WordPress",1],
+      [2,"IDEE INC.","https://idee-kobe.com/","Next.js · 神戸/建築",0],
+      [3,"ニシザキ工芸 塗装部","https://tosou.nishizaki.co.jp/","独自＋Lenis",0],
+      [4,"ギフティグループ","https://giftee-group.com/","Astro",1],
+      [5,"ポジティブドリームパーソンズ","https://www.positive.co.jp/","WordPress",1],
+      [6,"果思設計","https://www.goonsdesign.com/","WordPress＋Nuxt",0],
+      [7,"四国洗機工業","https://www.shikokusenki.com/","WordPress",1],
+      [8,"豊田自動織機 技能専修学園","https://gakuen.toyota-shokki.co.jp/","WordPress",2],
+      [9,"vivace","https://vivace-inc.co.jp/","WordPress",1],
+      [10,"中田工芸（木製ハンガー）","https://www.nakatakogei.com/","WordPress＋Lenis",0],
+      [11,"東京都私学財団","https://www.shigaku-tokyo.or.jp/","WordPress",2],
+      [12,"TriOrb（搬送ロボット）","https://triorb.co.jp/","WordPress",1],
+      [13,"irep inc.","https://irep.inc/jp/","WordPress",1],
+      [14,"東急クラモ","https://www.tokyukuramo.jp/","STUDIO（ノーコード）",1],
+      [15,"ツクリオ","https://www.tsuklio.com/","Astro",1],
+      [16,"ユニフォームネット","https://www.uniform-net.jp/","WordPress",2],
+      [17,"ペットホテル LUMA","https://luma-pet.com/","WordPress",1],
+      [18,"武蔵新田こころクリニック","https://musashinitta-cocoro.com/","WordPress",2],
+      [19,"大阪ホテル・製菓調理専門学校","https://www.culinary.ac.jp/","独自",1],
+      [20,"yosuga akiu（秋保の宿）","https://yosuga-akiu.jp/","WordPress",0]]],
+    ["② 採用・リクルート",[
+      [21,"Zoff Recruit","https://recruit.zoff.com/","WordPress",1],
+      [22,"TriOrb 採用","https://recruit.triorb.co.jp/","WordPress＋Three.js",0],
+      [23,"ユニシアHD 採用","https://recruit.unisia.co.jp/","WordPress＋GSAP",1],
+      [24,"少年少女創造性育成事業","https://www.sgkz.or.jp/develop/","Astro",0],
+      [25,"Spark Journal by KDDI","https://spark-journal.kddi.com/","Astro",1],
+      [26,"日経電子版 for Education","https://www.nikkei.com/promotion/education/","Next.js",1]]],
+    ["③ サービス／SaaS・プロダクト",[
+      [27,"Linear","https://linear.app/","Next.js",1],
+      [28,"Stripe","https://stripe.com/","Next.js",2],
+      [29,"Vercel","https://vercel.com/","Next.js",2],
+      [30,"Framer","https://www.framer.com/","Framer",1],
+      [31,"Raycast","https://www.raycast.com/","Next.js",1],
+      [32,"Resend","https://resend.com/","Next.js",1],
+      [33,"Clerk","https://clerk.com/","Next.js",1],
+      [34,"Sanity","https://www.sanity.io/","Astro",1],
+      [35,"Rive","https://rive.app/","Webflow",0],
+      [36,"Spline","https://spline.design/","Webflow＋Next.js",0],
+      [37,"Figma","https://www.figma.com/","Next.js",1],
+      [38,"Arc","https://arc.net/","Next.js",0],
+      [39,"Notion","https://www.notion.com/","Next.js",2],
+      [40,"Superlist","https://www.superlist.com/","Framer",0],
+      [41,"MUBI","https://mubi.com/","Next.js",0],
+      [42,"Readymag","https://readymag.com/","独自",0],
+      [43,"Apple AirPods Pro","https://www.apple.com/airpods-pro/","独自",0],
+      [44,"Nothing 日本","https://jp.nothing.tech/","Shopify",0]]],
+    ["④ EC・ブランド物販",[
+      [45,"坂田信夫商店 黄金しょうが","https://ginger.sakatashop.jp/","STUDIO",0],
+      [46,"はちとワルツ","https://hachi-to-waltz.com/","WordPress",0],
+      [47,"AFURI BREWING","https://afuribrewing.com/","Shopify",1],
+      [48,"Cecilie Bahnsen","https://www.ceciliebahnsen.com/","Shopify",0],
+      [49,"ferm LIVING","https://fermliving.com/","Shopify",1],
+      [50,"STILL.","https://drinkstill.nz/","Next.js",0],
+      [51,"Roberto Collina","https://www.robertocollina.it/","Shopify",1],
+      [52,"Lama Lama","https://lamalama.com/","WordPress＋Three.js",0],
+      [53,"Serotoninn","https://serotoninn.com/","WordPress＋Lenis",0],
+      [54,"rabbit r1","https://www.rabbit.tech/","Next.js",0],
+      [55,"Gymshark","https://www.gymshark.com/","Shopify＋Next.js",2],
+      [56,"SKIMS","https://skims.com/","Shopify",2],
+      [57,"KITH","https://www.kith.com/","Shopify＋WebGL",1],
+      [58,"Cowboy（e-bike）","https://cowboy.com/","Shopify",0],
+      [59,"Bang & Olufsen","https://www.bang-olufsen.com/","Next.js＋WebGL",0],
+      [60,"LOEWE","https://www.loewe.com/","独自",0],
+      [61,"ユニクロ","https://www.uniqlo.com/jp/ja/","独自",2],
+      [62,"スノーピーク","https://www.snowpeak.co.jp/","独自",1]]],
+    ["⑤ ポートフォリオ・個人",[
+      [63,"ビデオカメラマン 田中哲哉","https://www.tetsuya-tanaka.com/","GSAP",0],
+      [64,"Panzoo","https://panzoo.net/","独自",0],
+      [65,"TAMURA Ikuho","https://tamura-ikuho.com/","独自",1],
+      [66,"Yoshito Illustration","https://yoshito-illustration.com/","独自",1],
+      [67,"Hiroto Sato","https://hirotos.com/","Next.js",0],
+      [68,"Artem Shcherbakov","https://artemartemartem.com/","Next.js",0],
+      [69,"Dennis Snellenberg","https://www.dennissnellenberg.com/","GSAP＋Lenis",0],
+      [70,"Bruno Simon（車で走る名刺）","https://bruno-simon.com/","Three.js",0],
+      [71,"David Heckenberg","https://david-hckh.com/","Three.js",0]]],
+    ["⑥ 制作会社・スタジオ",[
+      [72,"Active Theory","https://activetheory.net/","独自",0],
+      [73,"Lusion","https://lusion.co/","Astro＋WebGL",0],
+      [74,"Resn","https://resn.co.nz/","独自",0],
+      [75,"Hello Monday","https://www.hellomonday.com/","GSAP",0],
+      [76,"Locomotive","https://locomotive.ca/en","自社smooth scroll",0],
+      [77,"Immersive Garden","https://immersive-g.com/","Nuxt＋Three.js",0],
+      [78,"basement.studio","https://basement.studio/","Next.js＋Three.js＋GSAP",0],
+      [79,"Studio Freight","https://www.studiofreight.com/","Nuxt＋Lenis",0],
+      [80,"Obys Agency","https://obys.agency/","独自",0],
+      [81,"Unseen Studio","https://unseen.co/","WordPress＋WebGL",0],
+      [82,"Merci-Michel","https://www.merci-michel.com/","独自",0],
+      [83,"Dogstudio","https://dogstudio.co/","WordPress",0],
+      [84,"Build in Amsterdam","https://www.buildinamsterdam.com/","Next.js",1],
+      [85,"Instrument","https://www.instrument.com/","Nuxt＋WebGL",0],
+      [86,"Pentagram","https://www.pentagram.com/","独自",1],
+      [87,"tha ltd.（中村勇吾）","https://tha.jp/","WordPress",0],
+      [88,"Whatever","https://whatever.co/","WordPress＋Next.js",1],
+      [89,"Konel","https://www.konel.jp/","Next.js",1],
+      [90,"BASSDRUM","https://bassdrum.org/","Next.js",1],
+      [91,"1→10","https://www.1-10.com/","WordPress",1],
+      [92,"DENTSU LAB TOKYO","https://www.dentsulab.tokyo/","WordPress",0],
+      [93,"TRIONN","https://trionn.com/","Next.js＋Three.js＋GSAP",0],
+      [94,"2xA Studio","https://2xa.studio/","独自",0],
+      [95,"Utsubo（日本・WebGPU）","https://www.utsubo.com/","Astro＋Three.js",0],
+      [96,"Revelatio Studio","https://revelatio.studio/","Webflow＋Lenis",0],
+      [97,"Studio K95","https://k95.it/","Nuxt＋Three.js",0],
+      [98,"NOTHIN'","https://noth.in/","Webflow",0]]],
+    ["⑦ CG／WebGL・アニメーション",[
+      [99,"Made with GSAP","https://madewithgsap.com/","Webflow＋Three.js＋GSAP",0],
+      [100,"Osmo","https://osmo.supply/","Webflow＋WebGL＋GSAP",0],
+      [101,"PP Neue Montreal","https://neuemontreal.com/","Framer",0],
+      [102,"Alethia","https://www.alethia.earth/","Framer",0],
+      [103,"IZANAMI","https://izanami-official.com/","Three.js＋Lenis",0],
+      [104,"CoffeeTech","https://coffee-tech.com/","Webflow＋GSAP",0],
+      [105,"GUNDAM Official","https://gundam-official.com/","Next.js",1],
+      [106,"teamLab","https://www.teamlab.art/","Next.js",0]]],
+    ["⑧ 文化施設・美術館",[
+      [107,"MoMA","https://www.moma.org/","独自",1],
+      [108,"Rijksmuseum","https://www.rijksmuseum.nl/en","独自",0],
+      [109,"Van Gogh Museum","https://www.vangoghmuseum.nl/en","独自",1],
+      [110,"The Noguchi Museum","https://www.noguchi.org/","WordPress",0],
+      [111,"Designmuseum Danmark","https://designmuseum.dk/en/","WordPress",0],
+      [112,"21_21 DESIGN SIGHT","https://www.2121designsight.jp/","独自",0],
+      [113,"森美術館","https://www.mori.art.museum/jp/","独自",1],
+      [114,"noma","https://noma.dk/","WordPress",0]]],
+    ["⑨ エディトリアル／データ報道",[
+      [115,"The Pudding","https://pudding.cool/","SvelteKit",0],
+      [116,"Reuters Graphics","https://www.reuters.com/graphics/","独自",0],
+      [117,"ProPublica","https://www.propublica.org/","WordPress＋Svelte",1],
+      [118,"FT Interactive Graphics","https://ig.ft.com/","独自",0],
+      [119,"NYT Graphics","https://www.nytimes.com/spotlight/graphics","独自",0],
+      [120,"Rolling Stone","https://www.rollingstone.com/","独自",2]]],
+    ["⑩ WordPress大規模運用",[
+      [121,"Meta Newsroom","https://about.fb.com/news/","WordPress",2],
+      [122,"The White House","https://www.whitehouse.gov/","WordPress",2],
+      [123,"NASA","https://www.nasa.gov/","WordPress",1],
+      [124,"Taylor Swift","https://www.taylorswift.com/","WordPress＋GSAP",1]]]
+  ];
+  var MARKS=["◎","○","△"], VERDICTS=["教師","参考","不採用"], KEY="soeno.siteReview.v1";
+  var TOTAL=124, state={}, current=0;
+  var MAILTO=["soeno","studiosaitama.com"].join("@");
+
+  try{ var raw=localStorage.getItem(KEY); if(raw) state=JSON.parse(raw)||{}; }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+  function rec(id){ return state[id]||(state[id]={v:"",n:""}); }
+  function filled(id){ var r=state[id]; return !!(r&&(r.v||(r.n||"").trim())); }
+  function catDone(i){ var n=0; CATS[i][1].forEach(function(s){ if(filled(s[0])) n++; }); return n; }
+
+  var $list=document.getElementById("list"), $chips=document.getElementById("chips");
+  document.getElementById("addr").textContent=MAILTO;
+
+  CATS.forEach(function(c,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="chip"; b.setAttribute("role","tab");
+    b.innerHTML='<span></span><span class="c"></span>';
+    b.addEventListener("click",function(){ current=i; render(); window.scrollTo(0,0); });
+    $chips.appendChild(b);
+  });
+
+  function paintChips(){
+    Array.prototype.forEach.call($chips.children,function(b,i){
+      b.setAttribute("aria-selected", i===current?"true":"false");
+      b.children[0].textContent=CATS[i][0];
+      b.children[1].textContent=catDone(i)+"/"+CATS[i][1].length;
+    });
+  }
+
+  function paintTotals(){
+    var n=0; for(var k in state){ if(filled(k)) n++; }
+    document.getElementById("count").textContent=n+" / "+TOTAL;
+    document.getElementById("fill").style.width=(n/TOTAL*100)+"%";
+    document.getElementById("stat").textContent=n?("評価 "+n+"件"):"未評価";
+    document.getElementById("export").disabled=!n;
+    paintChips();
+  }
+
+  function render(){
+    $list.textContent="";
+    var sec=document.createElement("section");
+    var h=document.createElement("div");
+    h.className="sechead"; h.textContent=CATS[current][0];
+    sec.appendChild(h);
+
+    CATS[current][1].forEach(function(s){
+      var id=s[0], r=rec(id);
+      var row=document.createElement("div");
+      row.className="row"; row.dataset.done=filled(id)?"1":"0";
+
+      var idEl=document.createElement("span");
+      idEl.className="id"; idEl.textContent=id<10?("0"+id):String(id);
+
+      var a=document.createElement("a");
+      a.className="site"; a.href=s[2]; a.target="_blank"; a.rel="noopener noreferrer";
+      var nm=document.createElement("span"); nm.className="nm"; nm.textContent=s[1];
+      var mk=document.createElement("span");
+      mk.className="mark m"+s[4]; mk.textContent=MARKS[s[4]];
+      mk.title="機械の事前予測"; mk.setAttribute("aria-label","予測 "+MARKS[s[4]]);
+      a.appendChild(nm); a.appendChild(mk);
+
+      var meta=document.createElement("div");
+      meta.className="meta"; meta.textContent=s[3];
+
+      var ctrls=document.createElement("div"); ctrls.className="ctrls";
+      VERDICTS.forEach(function(v){
+        var b=document.createElement("button");
+        b.type="button"; b.className="v"; b.textContent=v;
+        b.setAttribute("aria-pressed", r.v===v?"true":"false");
+        b.addEventListener("click",function(){
+          r.v = (r.v===v ? "" : v);
+          save();
+          Array.prototype.forEach.call(ctrls.querySelectorAll(".v"),function(x){
+            x.setAttribute("aria-pressed", x.textContent===r.v?"true":"false");
+          });
+          row.dataset.done=filled(id)?"1":"0";
+          paintTotals();
+        });
+        ctrls.appendChild(b);
+      });
+
+      var note=document.createElement("input");
+      note.className="note"; note.type="text"; note.value=r.n||"";
+      note.placeholder="一言（原文のまま記帳される）";
+      note.setAttribute("aria-label",id+" "+s[1]+" の一言");
+      note.addEventListener("input",function(){
+        r.n=note.value; save();
+        row.dataset.done=filled(id)?"1":"0"; paintTotals();
+      });
+
+      row.appendChild(idEl); row.appendChild(a); row.appendChild(meta);
+      row.appendChild(ctrls); ctrls.appendChild(note);
+      sec.appendChild(row);
+    });
+    $list.appendChild(sec);
+    paintTotals();
+  }
+
+  function buildText(){
+    var out=[], d=new Date();
+    var stamp=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    out.push("# サイト評価 "+stamp);
+    CATS.forEach(function(c){
+      c[1].forEach(function(s){
+        var r=state[s[0]];
+        if(!r||!(r.v||(r.n||"").trim())) return;
+        out.push(s[0]+" "+(r.v||"—")+" "+(r.n||"").trim());
+      });
+    });
+    return out.join("\n");
+  }
+
+  var $dlg=document.getElementById("dlg"), $out=document.getElementById("out");
+  var $copied=document.getElementById("copied"), $mail=document.getElementById("mail");
+
+  document.getElementById("export").addEventListener("click",function(){
+    var t=buildText(); $out.value=t; $copied.textContent="";
+    var href="mailto:"+MAILTO+"?subject=siteeval&body="+encodeURIComponent(t);
+    if(href.length>1900){
+      $mail.removeAttribute("href"); $mail.setAttribute("aria-disabled","true");
+      $mail.style.opacity=".4"; $copied.textContent="長いのでコピーで";
+    } else {
+      $mail.href=href; $mail.removeAttribute("aria-disabled"); $mail.style.opacity="";
+    }
+    if($dlg.showModal) $dlg.showModal(); else $dlg.setAttribute("open","");
+  });
+  document.getElementById("copy").addEventListener("click",function(){
+    $out.removeAttribute("readonly"); $out.focus(); $out.setSelectionRange(0,$out.value.length);
+    var done=function(){ $copied.textContent="コピーした"; $out.setAttribute("readonly",""); };
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText($out.value).then(done,function(){ $copied.textContent="長押しでコピー"; });
+    } else { $copied.textContent="長押しでコピー"; }
+  });
+  document.getElementById("reset").addEventListener("click",function(){
+    if(!confirm("この端末に保存した評価をすべて消す。台帳（git側）には影響しない。")) return;
+    state={}; save(); render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
