@@ -172,7 +172,7 @@
 
 <div class="wrap">
   <header>
-    <h1>参考サイト評価 <span class="n">124件 / design_lab</span></h1>
+    <h1>参考サイト評価 <span class="n">132件 / design_lab</span></h1>
     <p class="lede">タップでサイトを開く → <code>教師</code><code>参考</code><code>不採用</code> を選び、一言を書く。最後に<strong>書き出す</strong>→ 自分宛メール・件名 <code>siteeval</code> で送る。<br>
     一言は<strong>どこが・何との関係で</strong>を入れ、良い点と悪い点を両方書く。「アニメーションが全体のリズムと合っていない」のように<strong>部分と全体の関係</strong>を名指すと軸になる。<br>
     台帳に記帳済みの行は<strong>色の付いた帯</strong>で出る。これは端末によらず同じなので、PCでもiPhoneでも「どこまで済んだか」が揃う。未送信の入力はこの端末にだけ残る。</p>
@@ -351,7 +351,16 @@
       [121,"Meta Newsroom","https://about.fb.com/news/","WordPress",2],
       [122,"The White House","https://www.whitehouse.gov/","WordPress",2],
       [123,"NASA","https://www.nasa.gov/","WordPress",1],
-      [124,"Taylor Swift","https://www.taylorswift.com/","WordPress＋GSAP",1]]]
+      [124,"Taylor Swift","https://www.taylorswift.com/","WordPress＋GSAP",1]]],
+    ["⑪ 国際レイアウト語彙（受賞系）",[
+      [125,"Igloo Inc（Awwwards SOTY 2024）","https://www.igloo.inc/","独自",0],
+      [126,"teenage engineering","https://teenage.engineering/","独自（Vite）",0],
+      [127,"Ableton — About","https://www.ableton.com/en/about/","独自（Vite）",1],
+      [128,"Cosmos","https://www.cosmos.so/","Next.js",0],
+      [129,"Daylight Computer","https://daylightcomputer.com/","Next.js",0],
+      [130,"Zentry","https://zentry.com/","Nuxt＋Three.js＋Lenis",0],
+      [131,"Rogier de Boevé","https://rogierdeboeve.com/","Astro",0],
+      [132,"Family","https://family.co/","Next.js",0]]]
   ];
   // 機械評（判定予想つき・2026-08-15全面改稿）。施主の一言はこの語彙に合わせなくてよい（原文主義）。正本はこのファイル。
   // 【目視】=スクリーンショットで実見／【ソースのみ】【未目視】=HTMLと既知情報のみ——基拠を宣言して書く。
@@ -479,10 +488,18 @@
     121:"参考予想——WP大規模運用の情報設計",
     122:"参考予想——官公庁の顔。堅い場での質",
     123:"参考予想——大量コンテンツのWP設計",
-    124:"不採用予想——ファンサイト型。学びが薄い"
+    124:"不採用予想——ファンサイト型。学びが薄い",
+    125:"参考予想【目視】——ページ全体が1本のカメラパスで節が存在しない（編成型の欠番G候補）。世界観先行の題材でしか成立せず実務転用は狭いが、没入の基準器",
+    126:"教師予想【目視】——S14展示帯→S6売り札行の対を延々反復し、地色反転で章を切る。E型の教科書。冒頭の「号外一面」（見出し＋側注メタ＋挿絵の紙面組版）が独自",
+    127:"教師予想【目視】——S7読み物と「色帯二枚組」（ベタ色バンドに写真2枚を段違い配置）の交互。B型エディトリアルの基準器。写真が挿絵に徹する",
+    128:"参考予想【目視】——「散らし縁」（サムネの額縁）と「三連壇」が独自。実コンテンツの物量が前提で、素材の無い案件には移らない",
+    129:"教師予想【目視】——A型フルブリードに「常駐隅札」（右下固定CTA）と「横ワイプ幕」。宣言→機能→思想（創業者の手紙）へ降りる順序が上手い",
+    130:"参考予想【目視】——「傾斜窓」（章扉）と「名簿点呼」が独自。ゲーム題材の熱量前提で汎用性は低いが、D紙芝居の場面転換の参考",
+    131:"保留【目視・前室のみ】——ENTER／WITHOUT SOUNDの前室ゲートで本体未観測。機械撮影では通過できず、本体の判定は実見後",
+    132:"教師予想【目視】——E型の定番節を丁寧に直列し、「左碇右送り」（左sticky見出し＋右だけ流れる）で細部を刻む。SaaS実務の基準器"
   };
   var MARKS=["◎","○","△"], VERDICTS=["教師","参考","不採用"], KEY="soeno.siteReview.v1";
-  var TOTAL=124, state={}, current=0, REC={};
+  var TOTAL=132, state={}, current=0, REC={};
   var MAILTO=["soeno","studiosaitama.com"].join("@");
 
   // 台帳（_評価ログ）に記帳済みのIDを読む。端末によらず「どこまで進んだか」を揃えるため。
